@@ -1,0 +1,17 @@
+[
+    {
+        "name": "Nicole",
+        "email": "nicole@mail.com",
+        "projects": [
+            {
+                "title": "CLI Tool",
+                "tasks": [
+                    {
+                        "title": "Write code",
+                        "done": true
+                    }
+                ]
+            }
+        ]
+    }
+]
