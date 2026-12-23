@@ -1,4 +1,6 @@
 import argparse
+from rich.console import Console
+from rich.table import Table
 from models.user import User
 from models.project import Project
 from models.task import Task
@@ -25,6 +27,9 @@ add_task.add_argument("--title", required=True)
 complete_task = commands.add_parser("complete-task", help="Mark a task as done")
 complete_task.add_argument("--title", required=True)
 
+list_projects = commands.add_parser("list-projects", help="Show projects and tasks")
+list_projects.add_argument("--user", required=True)
+
 args = parser.parse_args()
 
 # Get the saved users
@@ -42,14 +47,19 @@ elif args.command == "list-users":
         print(user.name, user.email)
 
 elif args.command == "add-project":
+    found = False
     for user in users:
         if user.name == args.user:
             project = Project(args.title)
             user.add_project(project)
             save_users(users)
             print("Project added:", project.title)
+            found = True
+    if found == False:
+        print("User not found.")
 
 elif args.command == "add-task":
+    found = False
     for user in users:
         for project in user.projects:
             if project.title == args.project:
@@ -57,8 +67,12 @@ elif args.command == "add-task":
                 project.add_task(task)
                 save_users(users)
                 print("Task added:", task.title)
+                found = True
+    if found == False:
+        print("Project not found.")
 
 elif args.command == "complete-task":
+    found = False
     for user in users:
         for project in user.projects:
             for task in project.tasks:
@@ -66,6 +80,28 @@ elif args.command == "complete-task":
                     task.complete()
                     save_users(users)
                     print("Task done:", task.title)
+                    found = True
+    if found == False:
+        print("Task not found.")
+
+elif args.command == "list-projects":
+    table = Table(title="Projects for " + args.user)
+    table.add_column("Project")
+    table.add_column("Task")
+    table.add_column("Status")
+
+    for user in users:
+        if user.name == args.user:
+            for project in user.projects:
+                table.add_row(project.title, "", "")
+                for task in project.tasks:
+                    if task.done:
+                        status = "Done"
+                    else:
+                        status = "Not done"
+                    table.add_row("", task.title, status)
+
+    Console().print(table)
 
 else:
     parser.print_help()
